@@ -1,3 +1,5 @@
+# NOTE:  THIS IS NOT A SUPPORTED FEATURE BY IBM.  IBM SUPPORT WILL NOT HELP YOU. 
+
 # Liberty Admin Console — Liberty feature (`usr:console-1.0`)
 
 A web console for monitoring and administering a Liberty server, delivered as a **Liberty user
