@@ -479,8 +479,22 @@ submitter, last update) and the executions and steps of each one:
 <feature>batchManagement-1.0</feature>
 ```
 
-The browser reads `/ibm/api/batch/jobinstances` with your console sign-in (tested with an
-`<administrator-role>` user). Without the features the page and the card say that batch
+The browser reads `/ibm/api/batch/jobinstances` with your console sign-in. Liberty protects the
+batch API with its own batch roles, separate from `<administrator-role>` and `<reader-role>`, so
+map your users to them too (otherwise the page says the API refused your sign-in):
+
+```xml
+<authorization-roles id="com.ibm.ws.batch">
+    <security-role name="batchAdmin">
+        <user name="admin"/>
+    </security-role>
+    <security-role name="batchMonitor">
+        <user name="operator"/>
+    </security-role>
+</authorization-roles>
+```
+
+Without the features the page and the card say that batch
 management isn't enabled. The page asks for up to 200 job instances.
 
 ## Roles

@@ -1149,7 +1149,7 @@ async function fetchBatchInstances() {
         return { instances: null, message: 'Batch management is not enabled. Add batchManagement-1.0 and batch-2.1 to the featureManager in server.xml.' };
     }
     if (response.status === 401 || response.status === 403) {
-        return { instances: null, message: 'The batch management API refused your sign-in. Your user needs to be in the administrator-role or reader-role in server.xml.' };
+        return { instances: null, message: 'The batch management API refused your sign-in. Liberty checks its own batch roles: add your user to the batchAdmin or batchMonitor role (authorization-roles id="com.ibm.ws.batch") in server.xml.' };
     }
     if (!response.ok) {
         return { instances: null, message: `The batch management API answered with HTTP ${response.status}.` };
