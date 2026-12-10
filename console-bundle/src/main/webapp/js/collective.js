@@ -124,7 +124,7 @@ function updateApplicationScopes() {
     select.value = applicationScope;
     document.getElementById('local-applications').hidden = applicationScope !== 'local';
     document.getElementById('collective-applications').hidden = applicationScope === 'local';
-    document.querySelector('#page-applications .page-header button').disabled = applicationScope !== 'local' && collectiveReadOnly;
+    document.querySelector('#page-applications .page-header button').disabled = collectiveReadOnly;
 }
 
 function changeApplicationScope() {

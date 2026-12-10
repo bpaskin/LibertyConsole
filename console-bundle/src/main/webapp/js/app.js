@@ -172,6 +172,22 @@ async function loadCurrentUser() {
     } catch (error) {
         console.error('Could not load the current user:', error);
     }
+    applyReadOnlyUi();
+}
+
+// Read-only users can't change the server: disable the buttons and the editor that do.
+// The server refuses these calls with 403 as well; this only keeps the UI honest.
+function applyReadOnlyUi() {
+    const selector = ['performGC', 'getThreadDump', 'showDeployDialog', 'saveConfiguration']
+        .map(name => `button[onclick^="${name}("]`).join(',');
+    document.querySelectorAll(selector).forEach(button => {
+        button.disabled = collectiveReadOnly;
+        button.title = collectiveReadOnly ? 'Requires the Administrator role' : '';
+    });
+    const editor = document.getElementById('config-editor');
+    if (editor) {
+        editor.readOnly = collectiveReadOnly;
+    }
 }
 
 // Logout function
@@ -438,6 +454,7 @@ async function loadApplications() {
             return;
         }
         
+        const readOnlyAttributes = collectiveReadOnly ? 'disabled title="Requires the Administrator role"' : '';
         tbody.innerHTML = applications.map(app => `
             <tr>
                 <td>${app.name}</td>
@@ -446,19 +463,19 @@ async function loadApplications() {
                 <td>${app.type || 'WAR'}</td>
                 <td>
                     <div class="action-buttons">
-                        ${app.state === 'STARTED' ? 
-                            `<button class="btn btn-sm btn-secondary" onclick="stopApplication('${app.name}')">
+                        ${app.state === 'STARTED' ?
+                            `<button class="btn btn-sm btn-secondary" onclick="stopApplication('${app.name}')" ${readOnlyAttributes}>
                                 <i class="fas fa-stop"></i> Stop
                             </button>` :
-                            `<button class="btn btn-sm btn-success" onclick="startApplication('${app.name}')">
+                            `<button class="btn btn-sm btn-success" onclick="startApplication('${app.name}')" ${readOnlyAttributes}>
                                 <i class="fas fa-play"></i> Start
                             </button>`
                         }
-                        <button class="btn btn-sm btn-secondary" onclick="restartApplication('${app.name}')">
+                        <button class="btn btn-sm btn-secondary" onclick="restartApplication('${app.name}')" ${readOnlyAttributes}>
                             <i class="fas fa-redo"></i> Restart
                         </button>
                         ${app.name !== 'liberty-admin-console' ?
-                            `<button class="btn btn-sm btn-danger" onclick="undeployApplication('${app.name}')">
+                            `<button class="btn btn-sm btn-danger" onclick="undeployApplication('${app.name}')" ${readOnlyAttributes}>
                                 <i class="fas fa-trash"></i> Undeploy
                             </button>` : ''
                         }
@@ -2284,6 +2301,7 @@ function toggleMetricsAutoRefresh() {
 
 // Configuration Management
 async function loadConfiguration() {
+    applyReadOnlyUi();
     try {
         // Load the list of configuration files
         await loadConfigurationFileList();
@@ -2385,6 +2403,10 @@ async function loadSelectedConfigFile() {
 }
 
 async function saveConfiguration() {
+    if (collectiveReadOnly) {
+        showError('Saving configuration requires the Administrator role');
+        return;
+    }
     try {
         const selector = document.getElementById('config-file-selector');
         const editor = document.getElementById('config-editor');
